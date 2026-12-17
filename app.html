@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚦 Smart Traffic Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%);
+            min-height: 100vh;
+        }
+
+        /* Hide all pages by default */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Common Styles */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Login/Register Page Styles */
+        .auth-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1abc9c;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1abc9c;
+            box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(26, 188, 156, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+
+        .message {
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            color: #95a5a6;
+            font-size: 13px;
+        }
+
+        .demo-creds {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 12px;
+        }
+
+        .demo-creds h3 {
+            color: #2c3e50;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .demo-creds p {
+            color: #7f8c8d;
+            margin: 3px 0;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-page {
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #8b5cf6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card.purple { border-left-color: #8b5cf6; }
+        .stat-card.blue { border-left-color: #3b82f6; }
+        .stat-card.green { border-left-color: #22c55e; }
+        .stat-card.red { border-left-color: #ef4444; }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-card.purple { border-left-color: #8b5cf6; }
+        .feature-card.blue { border-left-color: #3b82f6; }
+        .feature-card.green { border-left-color: #22c55e; }
+        .feature-card.red { border-left-color: #ef4444; }
+        .feature-card.orange { border-left-color: #f59e0b; }
+        .feature-card.cyan { border-left-color: #06b6d4; }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        .feature-desc {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #64748b;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #ef4444;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="page auth-page active">
+        <div class="auth-container">
+            <div class="logo">🚦</div>
+            <h1>SMART TRAFFIC</h1>
+            <p class="subtitle">Intelligent Traffic Control System</p>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">👤 Username</label>
+                    <input type="text" id="loginUsername" placeholder="Enter your username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">🔒 Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn">LOGIN</button>
+                
+                <div class="divider">OR</div>
+                
+                <button type="button" class="btn btn-secondary" onclick="app.showPage('registerPage')">
+                    CREATE NEW ACCOUNT
+                </button>
+
+                <div id="loginMessage" class="message"></div>
+            </form>
+
+            <div class="demo-creds">
+                <h3>📝 Demo Credentials</h3>
+                <p>👨‍💼 Admin: <strong>admin</strong> / <strong>admin123</strong></p>
+                <p>🔑 Admin Key: <strong>adminKey123</strong></p>
+                <p>👤 User: <strong>user</strong> / <strong>user123</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="registerPage" class="page auth-page">
+        <div class="auth-container">
+            <div class="logo">🚦</div>
+            <h1>CREATE ACCOUNT</h1>
+            <p class="subtitle">Join Smart Traffic Management System</p>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="regUsername">👤 Username</label>
+                    <input type="text" id="regUsername" placeholder="Choose a username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword">🔒 Password</label>
+                    <input type="password" id="regPassword" placeholder="Create a strong password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regConfirmPassword">🔒 Confirm Password</label>
+                    <input type="password" id="regConfirmPassword" placeholder="Re-enter your password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regRole">👥 Account Type</label>
+                    <select id="regRole" required>
+                        <option value="">-- Select Role --</option>
+                        <option value="User">🚗 User (View Traffic Info)</option>
+                        <option value="Admin">👨‍💼 Admin (Manage System)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn">CREATE ACCOUNT</button>
+
+                <div id="registerMessage" class="message"></div>
+            </form>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <a href="#" onclick="app.showPage('loginPage'); return false;" style="color: #1abc9c; text-decoration: none; font-weight: 600;">← Back to Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Dashboard Page -->
+    <div id="userDashboard" class="page dashboard-page">
+        <div class="header">
+            <div class="header-content">
+                <div>
+                    <h1 style="font-size: 28px; margin-bottom: 5px;">👤 User Dashboard</h1>
+                    <p style="opacity: 0.9; font-size: 14px;">Welcome, <span id="userName"></span></p>
+                </div>
+                <button class="logout-btn" onclick="app.logout()">🚪 SIGN OUT</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="feature-grid" style="margin-top: 30px;">
+                <div class="feature-card purple" onclick="app.showSignalTimings()">
+                    <div class="feature-icon">🚦</div>
+                    <div class="feature-title">Signal Timings</div>
+                    <div class="feature-desc">View live traffic signal countdown and current status</div>
+                </div>
+
+                <div class="feature-card blue" onclick="app.showTrafficStatus()">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-title">Traffic Status</div>
+                    <div class="feature-desc">Monitor real-time traffic conditions in all zones</div>
+                </div>
+
+                <div class="feature-card green" onclick="app.downloadReport()">
+                    <div class="feature-icon">📄</div>
+                    <div class="feature-title">Download Report</div>
+                    <div class="feature-desc">Generate and download traffic analysis reports</div>
+                </div>
+
+                <div class="feature-card red" onclick="alert('Profile: ' + app.currentUser.username)">
+                    <div class="feature-icon">👤</div>
+                    <div class="feature-title">My Profile</div>
+                    <div class="feature-desc">View your account information and settings</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Page -->
+    <div id="adminDashboard" class="page dashboard-page">
+        <div class="header">
+            <div class="header-content">
+                <div>
+                    <h1 style="font-size: 28px; margin-bottom: 5px;">👨‍💼 Admin Dashboard</h1>
+                    <p style="opacity: 0.9; font-size: 14px;">Welcome, <span id="adminName"></span></p>
+                </div>
+                <button class="logout-btn" onclick="app.logout()">🚪 SIGN OUT</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="stats-grid" style="margin-top: 30px;">
+                <div class="stat-card purple">
+                    <div style="font-size: 32px;">🚗</div>
+                    <div style="color: #64748b; font-size: 13px; margin-top: 10px;">TOTAL VEHICLES</div>
+                    <div style="color: #0f172a; font-size: 28px; font-weight: bold;" id="adminTotalVehicles">1,030</div>
+                </div>
+
+                <div class="stat-card blue">
+                    <div style="font-size: 32px;">🚦</div>
+                    <div style="color: #64748b; font-size: 13px; margin-top: 10px;">ACTIVE SIGNALS</div>
+                    <div style="color: #0f172a; font-size: 28px; font-weight: bold;" id="adminActiveSignals">28/28</div>
+                </div>
+
+                <div class="stat-card green">
+                    <div style="font-size: 32px;">✅</div>
+                    <div style="color: #64748b; font-size: 13px; margin-top: 10px;">SYSTEM STATUS</div>
+                    <div style="color: #22c55e; font-size: 20px; font-weight: bold;">OPERATIONAL</div>
+                </div>
+
+                <div class="stat-card red">
+                    <div style="font-size: 32px;">⚠️</div>
+                    <div style="color: #64748b; font-size: 13px; margin-top: 10px;">ACTIVE ALERTS</div>
+                    <div style="color: #0f172a; font-size: 28px; font-weight: bold;" id="adminActiveAlerts">2</div>
+                </div>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-card purple" onclick="app.showSignalControl()">
+                    <div class="feature-icon">🚦</div>
+                    <div class="feature-title">Signal Control</div>
+                    <div class="feature-desc">Manage traffic signals, edit timings, and add new junctions</div>
+                </div>
+
+                <div class="feature-card blue" onclick="app.showZoneManagement()">
+                    <div class="feature-icon">🗺️</div>
+                    <div class="feature-title">Zone Management</div>
+                    <div class="feature-desc">Configure traffic zones, add new areas, and monitor congestion</div>
+                </div>
+
+                <div class="feature-card green" onclick="app.showReportGenerator()">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-title">Generate Report</div>
+                    <div class="feature-desc">Create comprehensive traffic analysis reports</div>
+                </div>
+
+                <div class="feature-card red" onclick="alert('Live monitoring...')">
+                    <div class="feature-icon">📡</div>
+                    <div class="feature-title">Live Monitor</div>
+                    <div class="feature-desc">Real-time vehicle tracking and traffic visualization</div>
+                </div>
+
+                <div class="feature-card orange" onclick="alert('Analytics dashboard...')">
+                    <div class="feature-icon">📈</div>
+                    <div class="feature-title">Analytics</div>
+                    <div class="feature-desc">View detailed statistics and performance metrics</div>
+                </div>
+
+                <div class="feature-card cyan" onclick="app.showSettings()">
+                    <div class="feature-icon">⚙️</div>
+                    <div class="feature-title">System Settings</div>
+                    <div class="feature-desc">Configure system parameters and change admin key</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="app.closeModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Main Application Object
+        const app = {
+            currentUser: null,
+            currentPage: 'loginPage',
+
+            init() {
+                // Initialize default data
+                this.initializeDefaultData();
+                
+                // Setup event listeners
+                document.getElementById('loginForm').addEventListener('submit', (e) => this.handleLogin(e));
+                document.getElementById('registerForm').addEventListener('submit', (e) => this.handleRegister(e));
+                
+                // Click outside modal to close
+                document.getElementById('modal').addEventListener('click', (e) => {
+                    if (e.target.id === 'modal') this.closeModal();
+                });
+
+                // Check if user is already logged in
+                const savedUser = localStorage.getItem('currentUser');
+                if (savedUser) {
+                    this.currentUser = JSON.parse(savedUser);
+                    if (this.currentUser.role === 'Admin') {
+                        this.showPage('adminDashboard');
+                    } else {
+                        this.showPage('userDashboard');
+                    }
+                }
+            },
+
+            initializeDefaultData() {
+                // Initialize users
+                if (!localStorage.getItem('trafficUsers')) {
+                    const users = {
+                        'admin': { password: 'admin123', role: 'Admin' },
+                        'user': { password: 'user123', role: 'User' }
+                    };
+                    localStorage.setItem('trafficUsers', JSON.stringify(users));
+                }
+
+                // Initialize admin secret
+                if (!localStorage.getItem('adminSecret')) {
+                    localStorage.setItem('adminSecret', 'adminKey123');
+                }
+
+                // Initialize traffic signals
+                if (!localStorage.getItem('trafficSignals')) {
+                    const signals = {
+                        junction1: { green: 45, yellow: 5, red: 40, location: 'Main Street', status: 'green', countdown: 45 },
+                        junction2: { green: 60, yellow: 5, red: 35, location: 'Highway Plaza', status: 'red', countdown: 35 },
+                        junction3: { green: 50, yellow: 5, red: 45, location: 'Downtown Center', status: 'yellow', countdown: 3 },
+                        junction4: { green: 55, yellow: 5, red: 40, location: 'Industrial Zone', status: 'green', countdown: 32 }
+                    };
+                    localStorage.setItem('trafficSignals', JSON.stringify(signals));
+                }
+
+                // Initialize traffic zones
+                if (!localStorage.getItem('trafficZones')) {
+                    const zones = {
+                        zoneA: { name: 'Downtown', status: 'moderate', vehicles: 245, congestion: 65, speed: 42 },
+                        zoneB: { name: 'Highway', status: 'clear', vehicles: 180, congestion: 15, speed: 55 },
+                        zoneC: { name: 'Industrial', status: 'heavy', vehicles: 385, congestion: 85, speed: 28 },
+                        zoneD: { name: 'Residential', status: 'moderate', vehicles: 220, congestion: 45, speed: 38 }
+                    };
+                    localStorage.setItem('trafficZones', JSON.stringify(zones));
+                }
+            },
+
+            showPage(pageId) {
+                // Hide all pages
+                document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+                
+                // Show requested page
+                document.getElementById(pageId).classList.add('active');
+                this.currentPage = pageId;
+
+                // Update page-specific content
+                if (pageId === 'userDashboard' && this.currentUser) {
+                    document.getElementById('userName').textContent = this.currentUser.username;
+                } else if (pageId === 'adminDashboard' && this.currentUser) {
+                    document.getElementById('adminName').textContent = this.currentUser.username;
+                    this.updateAdminStats();
+                }
+            },
+
+            showMessage(elementId, text, type) {
+                const messageDiv = document.getElementById(elementId);
+                messageDiv.textContent = text;
+                messageDiv.className = 'message ' + type;
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 5000);
+            },
+
+            handleLogin(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('loginUsername').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                const users = JSON.parse(localStorage.getItem('trafficUsers')) || {};
+
+                const user = users[username];
+                
+                if (user && user.password === password) {
+                    // Check if admin
+                    if (user.role === 'Admin') {
+                        const adminSecret = localStorage.getItem('adminSecret') || 'adminKey123';
+                        const providedKey = prompt('🔐 Enter Admin Access Key:');
+
+                        if (providedKey === adminSecret) {
+                            this.currentUser = { username, role: user.role };
+                            localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
+                            this.showMessage('loginMessage', '✓ Admin authenticated! Redirecting...', 'success');
+                            setTimeout(() => this.showPage('adminDashboard'), 1000);
+                        } else {
+                            this.showMessage('loginMessage', '✗ Incorrect Admin Access Key!', 'error');
+                        }
+                    } else {
+                        this.currentUser = { username, role: user.role };
+                        localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
+                        this.showMessage('loginMessage', '✓ Login successful! Redirecting...', 'success');
+                        setTimeout(() => this.showPage('userDashboard'), 1000);
+                    }
+                } else {
+                    this.showMessage('loginMessage', '✗ Invalid username or password!', 'error');
+                }
+            },
+
+            handleRegister(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('regUsername').value.trim();
+                const password = document.getElementById('regPassword').value;
+                const confirmPassword = document.getElementById('regConfirmPassword').value;
+                const role = document.getElementById('regRole').value;
+
+                if (username.length < 3) {
+                    this.showMessage('registerMessage', '✗ Username must be at least 3 characters!', 'error');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    this.showMessage('registerMessage', '✗ Password must be at least 6 characters!', 'error');
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    this.showMessage('registerMessage', '✗ Passwords do not match!', 'error');
+                    return;
+                }
+
+                if (!role) {
+                    this.showMessage('registerMessage', '✗ Please select an account type!', 'error');
+                    return;
+                }
+
+                const users = JSON.parse(localStorage.getItem('trafficUsers')) || {};
+
+                if (users[username]) {
+                    this.showMessage('registerMessage', '✗ Username already taken!', 'error');
+                    return;
+                }
+
+                users[username] = { password, role };
+                localStorage.setItem('trafficUsers', JSON.stringify(users));
+
+                this.showMessage('registerMessage', '✓ Account created! Redirecting to login...', 'success');
+                setTimeout(() => this.showPage('loginPage'), 2000);
+            },
+
+            logout() {
+                localStorage.removeItem('currentUser');
+                this.currentUser = null;
+                this.showPage('loginPage');
+            },
+
+            showModal(title, content) {
+                document.getElementById('modalContent').innerHTML = `
+                    <h2 style="color: #0f172a; margin-bottom: 20px; margin-top: 10px;">${title}</h2>
+                    ${content}
+                `;
+                document.getElementById('modal').classList.add('active');
+            },
+
+            closeModal() {
+                document.getElementById('modal').classList.remove('active');
+            },
+
+            updateAdminStats() {
+                const zones = JSON.parse(localStorage.getItem('trafficZones')) || {};
+                const signals = JSON.parse(localStorage.getItem('trafficSignals')) || {};
+                
+                const totalVehicles = Object.values(zones).reduce((sum, z) => sum + z.vehicles, 0);
+                const activeSignals = Object.keys(signals).length;
+                
+                document.getElementById('adminTotalVehicles').textContent = totalVehicles.toLocaleString();
+                document.getElementById('adminActiveSignals').textContent = activeSignals * 7 + '/' + activeSignals * 7;
+            },
+
+            // User Dashboard Functions
+            showSignalTimings() {
+                const signals = JSON.parse(localStorage.getItem('trafficSignals')) || {};
+                
+                const content = `
+                    <div style="max-height: 500px; overflow-y: auto;">
+                        ${Object.entries(signals).map(([key, signal]) => {
+                            const statusColor = signal.status === 'green' ? '#22c55e' : signal.status === 'yellow' ? '#f59e0b' : '#ef4444';
+                            return `
+                            <div style="background: #f8fafc; padding: 20px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid ${statusColor};">
+                                <h3 style="color: #0f172a; margin-bottom: 15px;">🚦 ${signal.location}</h3>
+                                <div style="display: flex; gap: 15px; align-items: center; justify-content: center; margin-bottom: 15px;">
+                                    <div style="width: 60px; height: 60px; border-radius: 50%; background: ${signal.status === 'green' ? '#22c55e' : '#94a3b8'}; box-shadow: ${signal.status === 'green' ? '0 0 20px rgba(34, 197, 94, 0.5)' : 'none'};"></div>
+                                    <div style="width: 60px; height: 60px; border-radius: 50%; background: ${signal.status === 'yellow' ? '#f59e0b' : '#94a3b8'}; box-shadow: ${signal.status === 'yellow' ? '0 0 20px rgba(245, 158, 11, 0.5)' : 'none'};"></div>
+                                    <div style="width: 60px; height: 60px; border-radius: 50%; background: ${signal.status === 'red' ? '#ef4444' : '#94a3b8'}; box-shadow: ${signal.status === 'red' ? '0 0 20px rgba(239, 68, 68, 0.5)' : 'none'};"></div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 48px; font-weight: bold; color: ${statusColor}; font-family: 'Courier New';">${signal.countdown}</div>
+                                    <div style="font-size: 14px; color: #64748b; margin-top: 5px;">seconds remaining</div>
+                                    <div style="font-size: 12px; color: #94a3b8; margin-top: 10px;">
+                                        🟢 ${signal.green}s | 🟡 ${signal.yellow}s | 🔴 ${signal.red}s
+                                    </div>
+                                </div>
+                            </div>
+                        `}).join('')}
+                    </div>
+                `;
+                
+                this.showModal('🚦 Live Traffic Signals', content);
+            },
+
+            showTrafficStatus() {
+                const zones = JSON.parse(localStorage.getItem('trafficZones')) || {};
+                
+                const content = `
+                    <div style="max-height: 500px; overflow-y: auto;">
+                        ${Object.entries(zones).map(([key, zone]) => {
+                            const statusColor = zone.status === 'clear' ? '#22c55e' : zone.status === 'moderate' ? '#f59e0b' : '#ef4444';
+                            const statusIcon = zone.status === 'clear' ? '🟢' : zone.status === 'moderate' ? '🟡' : '🔴';
+                            return `
+                            <div style="background: #f8fafc; padding: 20px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid ${statusColor};">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                    <h3 style="color: #0f172a;">${statusIcon} ${zone.name}</h3>
+                                    <span style="background: ${statusColor}; color: white; padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold;">
+                                        ${zone.status.toUpperCase()}
+                                    </span>
+                                </div>
+                                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                                    <div style="background: white; padding: 12px; border-radius: 8px; text-align: center;">
+                                        <div style="color: #64748b; font-size: 11px;">🚗 VEHICLES</div>
+                                        <div style="color: #0f172a; font-size: 24px; font-weight: bold;">${zone.vehicles}</div>
+                                    </div>
+                                    <div style="background: white; padding: 12px; border-radius: 8px; text-align: center;">
+                                        <div style="color: #64748b; font-size: 11px;">⚡ SPEED</div>
+                                        <div style="color: #0f172a; font-size: 24px; font-weight: bold;">${zone.speed} km/h</div>
+                                    </div>
+                                    <div style="background: white; padding: 12px; border-radius: 8px; text-align: center;">
+                                        <div style="color: #64748b; font-size: 11px;">⚠️ CONGESTION</div>
+                                        <div style="color: ${statusColor}; font-size: 24px; font-weight: bold;">${zone.congestion}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `}).join('')}
+                    </div>
+                `;
+                
+                this.showModal('📊 Traffic Status', content);
+            },
+
+            downloadReport() {
+                const now = new Date();
+                const reportContent = `
+═══════════════════════════════════════════
+    SMART TRAFFIC MANAGEMENT SYSTEM
+         DAILY TRAFFIC REPORT
+═══════════════════════════════════════════
+
+📅 Date: ${now.toLocaleDateString()}
+⏰ Generated: ${now.toLocaleTimeString()}
+
+───────────────────────────────────────────
+
+📊 TRAFFIC STATISTICS:
+  • Total Vehicles Monitored: 1,030
+  • Average Speed: 40 km/h
+  • Peak Hour: 18:00-19:00
+  • Traffic Flow: 78% Optimal
+
+🚦 SIGNAL STATUS:
+  • Total Junctions: 4
+  • Active Signals: 28
+  • Average Cycle Time: 90 seconds
+
+🗺️ ZONE SUMMARY:
+  • Zones Monitored: 4
+  • Congestion Average: 52%
+  • Critical Zones: 1
+
+───────────────────────────────────────────
+
+Generated by Smart Traffic Management System
+                `;
+
+                const blob = new Blob([reportContent], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `traffic-report-${now.toISOString().split('T')[0]}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+
+                alert('✅ Report downloaded successfully!');
+            },
+
+            // Admin Dashboard Functions
+            showSignalControl() {
+                const signals = JSON.parse(localStorage.getItem('trafficSignals')) || {};
+                
+                const content = `
+                    <div style="max-height: 500px; overflow-y: auto;">
+                        <div style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); padding: 20px; border-radius: 10px; margin-bottom: 20px; cursor: pointer; text-align: center; color: white;" onclick="app.showAddSignalForm()">
+                            <span style="font-size: 32px;">➕</span>
+                            <h3>Add New Traffic Signal</h3>
+                        </div>
+                        
+                        ${Object.entries(signals).map(([key, signal]) => `
+                            <div style="background: #f8fafc; padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                                <h3>${signal.location}</h3>
+                                <p>Current: ${signal.status.toUpperCase()} (${signal.countdown}s)</p>
+                                <p style="font-size: 12px; color: #64748b;">🟢 ${signal.green}s | 🟡 ${signal.yellow}s | 🔴 ${signal.red}s</p>
+                                <button class="download-btn" onclick="app.deleteSignal('${key}')" style="background: #ef4444; margin-top: 10px;">🗑️ Delete</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                this.showModal('🚦 Signal Control Panel', content);
+            },
+
+            showAddSignalForm() {
+                const content = `
+                    <form id="addSignalForm" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label>📍 Location:</label>
+                            <input type="text" id="signalLocation" placeholder="e.g., 5th Avenue" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label>🟢 Green (s):</label>
+                                <input type="number" id="signalGreen" value="45" min="20" max="90" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                            </div>
+                            <div>
+                                <label>🟡 Yellow (s):</label>
+                                <input type="number" id="signalYellow" value="5" min="3" max="8" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                            </div>
+                            <div>
+                                <label>🔴 Red (s):</label>
+                                <input type="number" id="signalRed" value="40" min="20" max="90" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                            </div>
+                        </div>
+                        <button type="submit" class="download-btn">✅ Create Signal</button>
+                    </form>
+                `;
+                
+                this.showModal('➕ Add New Signal', content);
+                
+                setTimeout(() => {
+                    document.getElementById('addSignalForm').addEventListener('submit', (e) => this.addSignal(e));
+                }, 100);
+            },
+
+            addSignal(e) {
+                e.preventDefault();
+                
+                const location = document.getElementById('signalLocation').value;
+                const green = parseInt(document.getElementById('signalGreen').value);
+                const yellow = parseInt(document.getElementById('signalYellow').value);
+                const red = parseInt(document.getElementById('signalRed').value);
+                
+                const signals = JSON.parse(localStorage.getItem('trafficSignals')) || {};
+                let newKey = 'junction' + (Object.keys(signals).length + 1);
+                
+                signals[newKey] = {
+                    location,
+                    green,
+                    yellow,
+                    red,
+                    status: 'green',
+                    countdown: green
+                };
+                
+                localStorage.setItem('trafficSignals', JSON.stringify(signals));
+                alert('✅ Signal created successfully!');
+                this.closeModal();
+                this.showSignalControl();
+            },
+
+            deleteSignal(key) {
+                if (confirm('Delete this signal?')) {
+                    const signals = JSON.parse(localStorage.getItem('trafficSignals')) || {};
+                    delete signals[key];
+                    localStorage.setItem('trafficSignals', JSON.stringify(signals));
+                    alert('✅ Signal deleted!');
+                    this.closeModal();
+                    this.showSignalControl();
+                }
+            },
+
+            showZoneManagement() {
+                const zones = JSON.parse(localStorage.getItem('trafficZones')) || {};
+                
+                const content = `
+                    <div style="max-height: 500px; overflow-y: auto;">
+                        <div style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); padding: 20px; border-radius: 10px; margin-bottom: 20px; cursor: pointer; text-align: center; color: white;" onclick="app.showAddZoneForm()">
+                            <span style="font-size: 32px;">➕</span>
+                            <h3>Add New Traffic Zone</h3>
+                        </div>
+                        
+                        ${Object.entries(zones).map(([key, zone]) => {
+                            const statusColor = zone.status === 'clear' ? '#22c55e' : zone.status === 'moderate' ? '#f59e0b' : '#ef4444';
+                            return `
+                            <div style="background: #f8fafc; padding: 20px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid ${statusColor};">
+                                <h3>${zone.name} - ${zone.status.toUpperCase()}</h3>
+                                <p>🚗 ${zone.vehicles} vehicles | ⚡ ${zone.speed} km/h | ⚠️ ${zone.congestion}% congestion</p>
+                                <button class="download-btn" onclick="app.deleteZone('${key}')" style="background: #ef4444; margin-top: 10px;">🗑️ Delete</button>
+                            </div>
+                        `}).join('')}
+                    </div>
+                `;
+                
+                this.showModal('🗺️ Zone Management', content);
+            },
+
+            showAddZoneForm() {
+                const content = `
+                    <form id="addZoneForm" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label>🏷️ Zone Name:</label>
+                            <input type="text" id="zoneName" placeholder="e.g., Shopping District" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                        </div>
+                        <div>
+                            <label>📊 Status:</label>
+                            <select id="zoneStatus" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                                <option value="clear">🟢 Clear</option>
+                                <option value="moderate" selected>🟡 Moderate</option>
+                                <option value="heavy">🔴 Heavy</option>
+                            </select>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label>🚗 Vehicles:</label>
+                                <input type="number" id="zoneVehicles" value="100" min="0" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                            </div>
+                            <div>
+                                <label>⚡ Speed (km/h):</label>
+                                <input type="number" id="zoneSpeed" value="40" min="0" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                            </div>
+                        </div>
+                        <div>
+                            <label>⚠️ Congestion (%):</label>
+                            <input type="number" id="zoneCongestion" value="50" min="0" max="100" required style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                        </div>
+                        <button type="submit" class="download-btn">✅ Create Zone</button>
+                    </form>
+                `;
+                
+                this.showModal('➕ Add New Zone', content);
+                
+                setTimeout(() => {
+                    document.getElementById('addZoneForm').addEventListener('submit', (e) => this.addZone(e));
+                }, 100);
+            },
+
+            addZone(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('zoneName').value;
+                const status = document.getElementById('zoneStatus').value;
+                const vehicles = parseInt(document.getElementById('zoneVehicles').value);
+                const speed = parseInt(document.getElementById('zoneSpeed').value);
+                const congestion = parseInt(document.getElementById('zoneCongestion').value);
+                
+                const zones = JSON.parse(localStorage.getItem('trafficZones')) || {};
+                const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                let newKey;
+                
+                for (let i = 0; i < letters.length; i++) {
+                    const testKey = 'zone' + letters[i];
+                    if (!zones[testKey]) {
+                        newKey = testKey;
+                        break;
+                    }
+                }
+                
+                if (!newKey) newKey = 'zone' + (Object.keys(zones).length + 1);
+                
+                zones[newKey] = { name, status, vehicles, speed, congestion };
+                localStorage.setItem('trafficZones', JSON.stringify(zones));
+                
+                alert('✅ Zone created successfully!');
+                this.closeModal();
+                this.showZoneManagement();
+            },
+
+            deleteZone(key) {
+                if (confirm('Delete this zone?')) {
+                    const zones = JSON.parse(localStorage.getItem('trafficZones')) || {};
+                    delete zones[key];
+                    localStorage.setItem('trafficZones', JSON.stringify(zones));
+                    alert('✅ Zone deleted!');
+                    this.closeModal();
+                    this.showZoneManagement();
+                }
+            },
+
+            showReportGenerator() {
+                const now = new Date();
+                const content = `
+                    <div style="background: #f8fafc; padding: 20px; border-radius: 10px;">
+                        <h3>📊 Generate Traffic Report</h3>
+                        <p style="color: #64748b; margin: 15px 0;">Generate comprehensive traffic analysis reports for ${now.toLocaleDateString()}</p>
+                        <button class="download-btn" onclick="app.downloadReport()" style="width: 100%; margin-top: 10px;">💾 Download PDF Report</button>
+                        <button class="download-btn" onclick="app.downloadReport()" style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">📄 Download CSV Data</button>
+                    </div>
+                `;
+                
+                this.showModal('📊 Report Generator', content);
+            },
+
+            showSettings() {
+                const content = `
+                    <div style="line-height: 2;">
+                        <p><strong>System Configuration:</strong></p>
+                        <p>🔧 Auto-adjust signals: ✅ Enabled</p>
+                        <p>📧 Email alerts: ✅ Enabled</p>
+                        <p>📱 Mobile notifications: ✅ Enabled</p>
+                        
+                        <h4 style="margin-top: 20px;">🔐 Admin Access Key</h4>
+                        <p style="font-size: 13px; color: #64748b;">Change the admin access key used to open the admin panel.</p>
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <input type="text" id="newAdminKey" placeholder="New Admin Key" style="flex: 1; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                            <button class="download-btn" onclick="app.changeAdminKey()" style="padding: 10px 20px;">Change Key</button>
+                        </div>
+                    </div>
+                `;
+                
+                this.showModal('⚙️ System Settings', content);
+            },
+
+            changeAdminKey() {
+                const newKey = document.getElementById('newAdminKey').value.trim();
+                if (!newKey) {
+                    alert('❌ Please enter a valid admin key.');
+                    return;
+                }
+                localStorage.setItem('adminSecret', newKey);
+                alert('✅ Admin access key updated successfully!');
+                this.closeModal();
+            }
+        };
+
+        // Initialize app when page loads
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>

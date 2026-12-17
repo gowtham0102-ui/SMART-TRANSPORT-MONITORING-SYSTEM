@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👨‍💼 Admin Dashboard - Smart Traffic</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #8b5cf6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card.purple { border-left-color: #8b5cf6; }
+        .stat-card.blue { border-left-color: #3b82f6; }
+        .stat-card.green { border-left-color: #22c55e; }
+        .stat-card.red { border-left-color: #ef4444; }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            color: #0f172a;
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-top: 4px solid;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-card.purple { border-top-color: #8b5cf6; }
+        .feature-card.blue { border-top-color: #3b82f6; }
+        .feature-card.green { border-top-color: #22c55e; }
+        .feature-card.red { border-top-color: #ef4444; }
+        .feature-card.orange { border-top-color: #f97316; }
+        .feature-card.cyan { border-top-color: #06b6d4; }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .feature-desc {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 15px;
+            animation: slideDown 0.3s;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .close-btn:hover {
+            color: #0f172a;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(34, 197, 94, 0.3);
+        }
+
+        .report-content {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1>👨‍💼 ADMIN DASHBOARD</h1>
+                <p>Welcome, <span id="username">Admin</span> | Full System Control</p>
+            </div>
+            <button class="logout-btn" onclick="logout()">🚪 SIGN OUT</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Live Stats -->
+        <div class="stats-grid">
+            <div class="stat-card purple">
+                <div class="stat-icon">🚗</div>
+                <div class="stat-label">Total Vehicles</div>
+                <div class="stat-value" id="totalVehicles">12,458</div>
+            </div>
+            
+            <div class="stat-card blue">
+                <div class="stat-icon">🚦</div>
+                <div class="stat-label">Active Signals</div>
+                <div class="stat-value" id="activeSignals">24/28</div>
+            </div>
+            
+            <div class="stat-card green">
+                <div class="stat-icon">✅</div>
+                <div class="stat-label">System Uptime</div>
+                <div class="stat-value">99.8%</div>
+            </div>
+            
+            <div class="stat-card red">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-label">Active Alerts</div>
+                <div class="stat-value" id="activeAlerts">3</div>
+            </div>
+        </div>
+
+        <!-- Admin Feature Cards -->
+        <div class="features-grid">
+            <div class="feature-card purple" onclick="showSignalControl()">
+                <div class="feature-icon">🚦</div>
+                <div class="feature-title">Signal Control</div>
+                <div class="feature-desc">Manage traffic signal timings and override settings</div>
+            </div>
+
+            <div class="feature-card blue" onclick="showZoneManagement()">
+                <div class="feature-icon">🗺️</div>
+                <div class="feature-title">Zone Management</div>
+                <div class="feature-desc">Configure traffic zones and monitor congestion levels</div>
+            </div>
+
+            <div class="feature-card green" onclick="showReportGenerator()">
+                <div class="feature-icon">📊</div>
+                <div class="feature-title">Generate Report</div>
+                <div class="feature-desc">Create and download comprehensive traffic analysis reports</div>
+            </div>
+
+            <div class="feature-card red" onclick="showLiveMonitor()">
+                <div class="feature-icon">📡</div>
+                <div class="feature-title">Live Monitor</div>
+                <div class="feature-desc">Real-time vehicle tracking and traffic flow visualization</div>
+            </div>
+
+            <div class="feature-card orange" onclick="showAnalytics()">
+                <div class="feature-icon">📈</div>
+                <div class="feature-title">Analytics</div>
+                <div class="feature-desc">View detailed statistics and performance metrics</div>
+            </div>
+
+            <div class="feature-card cyan" onclick="showSettings()">
+                <div class="feature-icon">⚙️</div>
+                <div class="feature-title">System Settings</div>
+                <div class="feature-desc">Configure system parameters and user management</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Load user info and require admin access key verification
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) {
+            window.location.href = 'index.html';
+        } else if (currentUser.role !== 'Admin') {
+            window.location.href = 'dashboard.html';
+        } else {
+            // Check session-level admin verification flag
+            const verified = sessionStorage.getItem('adminVerified') === 'true';
+            if (!verified) {
+                // Prompt for admin key to access admin panel (fallback to index prompt if needed)
+                const adminSecret = localStorage.getItem('adminSecret') || 'adminKey123';
+                const provided = prompt('Enter Admin Access Key to open Admin Panel:');
+                if (provided !== adminSecret) {
+                    alert('Access denied: Invalid Admin Access Key. Redirecting to login.');
+                    localStorage.removeItem('currentUser');
+                    window.location.href = 'index.html';
+                } else {
+                    sessionStorage.setItem('adminVerified', 'true');
+                    document.getElementById('username').textContent = currentUser.username;
+                }
+            } else {
+                document.getElementById('username').textContent = currentUser.username;
+            }
+        }
+
+        // Update live stats
+        function updateStats() {
+            const zones = JSON.parse(localStorage.getItem('trafficZones')) || {
+                zoneA: { name: 'Downtown', status: 'moderate', vehicles: 245, congestion: 65, speed: 42 },
+                zoneB: { name: 'Highway', status: 'clear', vehicles: 180, congestion: 15, speed: 55 },
+                zoneC: { name: 'Industrial', status: 'heavy', vehicles: 385, congestion: 85, speed: 28 },
+                zoneD: { name: 'Residential', status: 'moderate', vehicles: 220, congestion: 45, speed: 38 }
+            };
+            
+            const signals = JSON.parse(localStorage.getItem('trafficSignals')) || {
+                junction1: { green: 45, yellow: 5, red: 40, location: 'Main Street', status: 'green', countdown: 45 },
+                junction2: { green: 60, yellow: 5, red: 35, location: 'Highway Plaza', status: 'red', countdown: 35 },
+                junction3: { green: 50, yellow: 5, red: 45, location: 'Downtown Center', status: 'yellow', countdown: 3 },
+                junction4: { green: 55, yellow: 5, red: 40, location: 'Industrial Zone', status: 'green', countdown: 32 }
+            };
+            
+            // Calculate totals
+            const totalVehicles = Object.values(zones).reduce((sum, z) => sum + z.vehicles, 0);
+            const activeSignals = Object.values(signals).filter(s => s.status !== 'red').length;
+            const heavyZones = Object.values(zones).filter(z => z.status === 'heavy').length;
+            const alerts = heavyZones + (Math.random() > 0.5 ? 1 : 2);
+            
+            document.getElementById('totalVehicles').textContent = totalVehicles.toLocaleString();
+            document.getElementById('activeSignals').textContent = activeSignals * 7 + '/' + Object.keys(signals).length * 7;
+            document.getElementById('activeAlerts').textContent = alerts;
+        }
+
+        setInterval(updateStats, 5000);
+        updateStats(); // Initial call
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        function showModal(title, content) {
+            document.getElementById('modalContent').innerHTML = `
+                <h2 style="color: #0f172a; margin-bottom: 20px;">${title}</h2>
+                ${content}
+            `;
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        function closeModal(event) {
+            if (!event || event.target.className === 'modal') {
+                document.getElementById('modal').style.display = 'none';
+            }
+        }
+
+        function showSignalControl() {
+            const signals = JSON.parse(localStorage.getItem('trafficSignals')) || {
+                junction1: { green: 45, yellow: 5, red: 40, location: 'Main Street', status: 'green', countdown: 45 },
+                junction2: { green: 60, yellow: 5, red: 35, location: 'Highway Plaza', status: 'red', countdown: 35 },
+                junction3: { green: 50, yellow: 5, red: 45, location: 'Downtown Center', status: 'yellow', countdown: 3 },
+                junction4: { green: 55, yellow: 5, red: 40, location: 'Industrial Zone', status: 'green', countdown: 32 }
+            };
+            
+            showModal('🚦 Traffic Signal Control Panel', `
+                <div style="max-height: 500px; overflow-y: auto;">
+                    <!-- Add New Signal Button -->
+                    <div style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); padding: 20px; border-radius: 10px; margin-bottom: 20px; cursor: pointer; transition: transform 0.3s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'" onclick="showAddSignalForm()">
+                        <div style="display: flex; align-items: center; justify-content: center; color: white;">
+                            <span style="font-size: 32px; margin-right: 15px;">➕</span>
+                            <div>
+                                <h3 style="margin-bottom: 5px;">Add New Traffic Signal</h3>
+                                <p style="font-size: 14px; opacity: 0.9;">Create and configure a new junction/intersection</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${Object.entries(signals).map(([key, signal], index) => `
+                        <div style="background: #f8fafc; padding: 20px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid ${signal.status === 'green' ? '#22c55e' : signal.status === 'yellow' ? '#f59e0b' : '#ef4444'};">
+                            <h3 style="color: #0f172a; margin-bottom: 10px;">Junction ${index + 1} - ${signal.location}</h3>
+                            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 15px;">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: ${signal.status === 'green' ? '#22c55e' : '#94a3b8'}; display: flex; align-items: center; justify-content: center; font-size: 20px;">🟢</div>
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: ${signal.status === 'yellow' ? '#f59e0b' : '#94a3b8'}; display: flex; align-items: center; justify-content: center; font-size: 20px;">🟡</div>
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: ${signal.status === 'red' ? '#ef4444' : '#94a3b8'}; display: flex; align-items: center; justify-content: center; font-size: 20px;">🔴</div>
+                                <div style="margin-left: 20px; font-size: 18px; font-weight: bold; color: ${signal.status === 'green' ? '#22c55e' : signal.status === 'yellow' ? '#f59e0b' : '#ef4444'};">
+                                    ${signal.countdown}s
+                                </div>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px;">
+                                <div>
+                                    <label style="display: block; color: #64748b; font-size: 12px; margin-bottom: 5px;">🟢 Green (s)</label>
+                                    <input type="number" id="${key}-green" value="${signal.green}" min="20" max="90" style="width: 100%; padding: 8px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 14px;">
+                                </div>
+                                <div>
+                                    <label style="display: block; color: #64748b; font-size: 12px; margin-bottom: 5px;">🟡 Yellow (s)</label>
+                                    <input type="number" id="${key}-yellow" value="${signal.yellow}" min="3" max="8" style="width: 100%; padding: 8px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 14px;">
+                                </div>
+                                <div>
+                                    <label style="display: block; color: #64748b; font-size: 12px; margin-bottom: 5px;">🔴 Red (s)</label>
+                                    <input type="number" id="${key}-red" value="${signal.red}" min="20" max="90" style="width: 100%; padding: 8px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 14px;">
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 10px;">
+                                <button class="download-btn" onclick="updateSignalTiming('${key}')" style="flex: 1; padding: 10px; font-size: 14px;">💾 Update Timing</button>
+                                <button class="download-btn" onclick="overrideSignal('${key}')" style="flex: 1; padding: 10px; font-size: 14px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">⚡ Override Now</button>
+                                <button onclick="deleteSignal('${key}')" style="background: #ef4444; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; transition: all 0.3s;" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'" title="Delete Signal">🗑️</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                    
+                    <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 20px; border-radius: 10px; color: white; margin-bottom: 15px;">
+                        <h3 style="margin-bottom: 10px;">📊 Signal System Overview</h3>
+                        <p style="font-size: 14px; opacity: 0.9; line-height: 1.6;">
+                            Total Junctions: <strong>${Object.keys(signals).length}</strong><br>
+                            Active Signals: <strong>${Object.values(signals).filter(s => s.status === 'green').length} Green</strong>, 
+                            <strong>${Object.values(signals).filter(s => s.status === 'yellow').length} Yellow</strong>, 
+                            <strong>${Object.values(signals).filter(s => s.status === 'red').length} Red</strong>
+                        </p>
+                    </div>
+                    
+                    <div style="background: #fef2f2; padding: 20px; border-radius: 10px; border-left: 4px solid #ef4444;">
+                        <h3 style="color: #ef4444; margin-bottom: 10px;">🚨 Emergency Control</h3>
+                        <p style="color: #7f1d1d; font-size: 14px; margin-bottom: 15px;">Override all signals for emergency vehicles</p>
+                        <button class="download-btn" onclick="emergencyOverride()" style="width: 100%; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">🚨 EMERGENCY OVERRIDE ALL</button>
+                    </div>
+                </div>
+            `);
+        }
+        
+        function updateSignalTiming(junctionKey) {
+            const signals = JSON.parse(localStorage.getItem('trafficSignals')) || {};
+            
+            const green = parseInt(document.getElementById(`${junctionKey}-green`).value);
+            const yellow = parseInt(document.getElementById(`${junctionKey}-yellow`).value);
+            const red = parseInt(document.getElementById(`${junctionKey}-red`).value);
+            
+            if (green < 20 || green > 90) {
+                alert('⚠️ Green time must be between 20-90 seconds!');
+                return;
+            }
+            if (yellow < 3 || yellow > 8) {
+                alert('⚠️ Yellow time must be between 3-8 seconds!');
+                return;
+            }
+            if (red < 20 || red > 90) {
+                alert('⚠️ Red time must be between 20-90 seconds!');
+                return;
+            }
+            
+            signals[junctionKey].green = green;
+            signals[junctionKey].yellow = yellow;
+            signals[junctionKey].red = red;
+            
+            localStorage.setItem('trafficSignals', JSON.stringify(signals));
+            
+            alert(`✅ Signal timing updated successfully!\n\n🟢 Green: ${green}s\n🟡 Yellow: ${yellow}s\n🔴 Red: ${red}s\n\nChanges will be visible to all users.`);
+            
+            closeModal();
+            setTimeout(() => showSignalControl(), 300);
+        }
+        
+        function overrideSignal(junctionKey) {
+            const signals = JSON.parse(localStorage.getItem('trafficSignals')) || {};
+            signals[junctionKey].status = 'green';
+            signals[junctionKey].countdown = signals[junctionKey].green;
+            localStorage.setItem('trafficSignals', JSON.stringify(signals));
+            alert('⚡ Signal overridden to GREEN for emergency passage!');
+            closeModal();
+            setTimeout(() => showSignalControl(), 300);
+        }
+        
+        function emergencyOverride() {
+            const signals = JSON.parse(localStorage.getItem('trafficSignals')) || {};
+            Object.keys(signals).forEach(key => {
+                signals[key].status = 'green';
+                signals[key].countdown = signals[key].green;
+            });
+            localStorage.setItem('trafficSignals', JSON.stringify(signals));
+            alert('🚨 EMERGENCY OVERRIDE ACTIVATED!\n\nAll signals set to GREEN for emergency vehicles.\nNormal operation will resume in 2 minutes.');
+            closeModal();
+        }
+
+        function showAddSignalForm() {
+            showModal('➕ Add New Traffic Signal', `
+                <div style="background: #f8fafc; padding: 20px; border-radius: 10px;">
+                    <form id="addSignalForm" onsubmit="addNewSignal(event)" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; color: #64748b; font-size: 12px; font-weight: bold; margin-bottom: 5px;">📍 JUNCTION/INTERSECTION LOCATION</label>
+                            <input type="text" id="signalLocation" required placeholder="e.g., 5th Avenue & Park Street" 
+                                style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; transition: border-color 0.3s;"
+                                onfocus="this.style.borderColor='#8b5cf6'" onblur="this.style.borderColor='#e2e8f0'">
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); padding: 15px; border-radius: 8px;">
+                            <h4 style="color: #0f172a; margin-bottom: 10px; font-size: 14px;">⏱️ Signal Timing Configuration</h4>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                                <div>
+                                    <label style="display: block; color: #64748b; font-size: 12px; font-weight: bold; margin-bottom: 5px;">🟢 GREEN (s)</label>
+                                    <input type="number" id="signalGreen" required min="20" max="90" value="45" 
+                                        style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 14px;"
+                                        onfocus="this.style.borderColor='#22c55e'" onblur="this.style.borderColor='#e2e8f0'">
+                                    <small style="color: #64748b; font-size: 10px;">20-90 seconds</small>
+                                </div>
+                                
+                                <div>
+                                    <label style="display: block; color: #64748b; font-size: 12px; font-weight: bold; margin-bottom: 5px;">🟡 YELLOW (s)</label>
+                                    <input type="number" id="signalYellow" required min="3" max="8" value="5" 
+                                        style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 14px;"
+                                        onfocus="this.style.borderColor='#f59e0b'" onblur="this.style.borderColor='#e2e8f0'">
+                                    <small style="color: #64748b; font-size: 10px;">3-8 seconds</small>
+                                </div>
+                                
+                                <div>
+                                    <label style="display: block; color: #64748b; font-size: 12px; font-weight: bold; margin-bottom: 5px;">🔴 RED (s)</label>
+                                    <input type="number" id="signalRed" required min="20" max="90" value="40" 
+                                        style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 14px;"
+                                        onfocus="this.style.borderColor='#ef4444'" onblur="this.style.borderColor='#e2e8f0'">
+                                    <small style="color: #64748b; font-size: 10px;">20-90 seconds</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; color: #64748b; font-size: 12px; font-weight: bold; margin-bottom: 5px;">🚦 INITIAL STATUS</label>
+                            <select id="signalStatus" required
+                                style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; background: white;"
+                                onfocus="this.style.borderColor='#8b5cf6'" onblur="this.style.borderColor='#e2e8f0'">
+                                <option value="green" selected>🟢 Green - Traffic Flowing</option>
+                                <option value="yellow">🟡 Yellow - Caution</option>
+                                <option value="red">🔴 Red - Stop</option>
+                            </select>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 15px; border-radius: 8px; color: white;">
+                            <p style="font-size: 12px; opacity: 0.9; line-height: 1.5; margin: 0;">
+                                💡 <strong>Tip:</strong> The new signal will start with a live countdown and be synchronized with all dashboards. Users will see it immediately!
+                            </p>
+                        </div>
+                        
+                        <button type="submit" class="download-btn" style="padding: 15px; font-size: 16px; font-weight: bold;">
+                            ✅ Create Traffic Signal
+                        </button>
+                    </form>
+                </div>
+            `);
+        }
+        
+        function addNewSignal(event) {
+            event.preventDefault();
+            
+            const location = document.getElementById('signalLocation').value.trim();
+            const green = parseInt(document.getElementById('signalGreen').value);
+            const yellow = parseInt(document.getElementById('signalYellow').value);
+            const red = parseInt(document.getElementById('signalRed').value);
+            const status = document.getElementById('signalStatus').value;
+            
+            // Validation
+            if (green < 20 || green > 90) {
+                alert('⚠️ Green time must be between 20-90 seconds!');
+                return;
+            }
+            if (yellow < 3 || yellow > 8) {
+                alert('⚠️ Yellow time must be between 3-8 seconds!');
+                return;
+            }
+            if (red < 20 || red > 90) {
+                alert('⚠️ Red time must be between 20-90 seconds!');
+                return;
+            }
+            
+            // Generate unique junction key
+            const signals = JSON.parse(localStorage.getItem('trafficSignals')) || {};
+            let newKey;
+            let keyNumber = 1;
+            
+            while (signals[`junction${keyNumber}`]) {
+                keyNumber++;
+            }
+            newKey = `junction${keyNumber}`;
+            
+            // Determine initial countdown based on status
+            let countdown;
+            if (status === 'green') countdown = green;
+            else if (status === 'yellow') countdown = yellow;
+            else countdown = red;
+            
+            // Create new signal
+            signals[newKey] = {
+                location: location,
+                green: green,
+                yellow: yellow,
+                red: red,
+                status: status,
+                countdown: countdown
+            };
+            
+            // Save to localStorage
+            localStorage.setItem('trafficSignals', JSON.stringify(signals));
+            
+            // Success message
+            closeModal();
+            alert(`✅ Success!\n\nNew traffic signal created at "${location}"!\n\nJunction ID: ${newKey}\nInitial Status: ${status.toUpperCase()}\nTiming: 🟢 ${green}s | 🟡 ${yellow}s | 🔴 ${red}s\n\nThe signal is now live with countdown timer!`);
+            
+            // Refresh signal control view
+            showSignalControl();
+            updateStats();
+        }
+        
+        function deleteSignal(junctionKey) {
+            const signals = JSON.parse(localStorage.getItem('trafficSignals')) || {};
+            const signal = signals[junctionKey];
+            
+            if (!signal) {
+                alert('❌ Signal not found!');
+                return;
+            }
+            
+            const confirmDelete = confirm(`🗑️ Delete Traffic Signal?\n\nAre you sure you want to delete the signal at "${signal.location}"?\n\nThis action cannot be undone. The signal will be removed from all dashboards.`);
+            
+            if (confirmDelete) {
+                delete signals[junctionKey];
+                localStorage.setItem('trafficSignals', JSON.stringify(signals));
+                
+                alert(`✅ Signal Deleted!\n\nTraffic signal at "${signal.location}" has been successfully removed.`);
+                
+                // Refresh signal control view
+                showSignalControl();
+                updateStats();
+            }
+        }
+
+        function showZoneManagement() {
+            const zones = JSON.parse(localStorage.getItem('trafficZones')) || {
+                zoneA: { name: 'Downtown', status: 'moderate', vehicles: 245, congestion: 65, speed: 42 },
+                zoneB: { name: 'Highway', status: 'clear', vehicles: 180, congestion: 15, speed: 55 },
+                zoneC: { name: 'Industrial', status: 'heavy', vehicles: 385, congestion: 85, speed: 28 },
+                zoneD: { name: 'Residential', status: 'moderate', vehicles: 220, congestion: 45, speed: 38 }
+            };
+            
+            showModal('🗺️ Zone Management & Live Monitoring', `
+                <div style="max-height: 500px; overflow-y: auto;">
+                    <!-- Add New Zone Button -->
+                    <div style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); padding: 20px; border-radius: 10px; margin-bottom: 20px; cursor: pointer; transition: transform 0.3s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'" onclick="showAddZoneForm()">
+                        <div style="display: flex; align-items: center; justify-content: center; color: white;">
+                            <span style="font-size: 32px; margin-right: 15px;">➕</span>
+                            <div>
+                                <h3 style="margin-bottom: 5px;">Add New Traffic Zone</h3>
+                                <p style="font-size: 14px; opacity: 0.9;">Create and configure a new monitoring zone</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${Object.entries(zones).map(([key, zone]) => {
+                        const statusColor = zone.status === 'clear' ? '#22c55e' : zone.status === 'moderate' ? '#f59e0b' : '#ef4444';
+                        const statusIcon = zone.status === 'clear' ? '🟢' : zone.status === 'moderate' ? '🟡' : '🔴';
+                        
+                        return `
+                        <div style="background: #f8fafc; padding: 20px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid ${statusColor};">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <h3 style="color: #0f172a;">${statusIcon} ${zone.name}</h3>
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <span style="background: ${statusColor}; color: white; padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold;">
+                                        ${zone.status.toUpperCase()}
+                                    </span>
+                                    <button onclick="deleteZone('${key}')" style="background: #ef4444; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; transition: all 0.3s;" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'" title="Delete Zone">🗑️ Delete</button>
+                                </div>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 15px;">
+                                <div style="background: white; padding: 12px; border-radius: 8px;">
+                                    <div style="color: #64748b; font-size: 11px;">� VEHICLES</div>
+                                    <div style="color: #0f172a; font-size: 24px; font-weight: bold;">${zone.vehicles}</div>
+                                </div>
+                                <div style="background: white; padding: 12px; border-radius: 8px;">
+                                    <div style="color: #64748b; font-size: 11px;">⚡ AVG SPEED</div>
+                                    <div style="color: #0f172a; font-size: 24px; font-weight: bold;">${zone.speed} km/h</div>
+                                </div>
+                                <div style="background: white; padding: 12px; border-radius: 8px;">
+                                    <div style="color: #64748b; font-size: 11px;">⚠️ CONGESTION</div>
+                                    <div style="color: ${statusColor}; font-size: 24px; font-weight: bold;">${zone.congestion}%</div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: white; padding: 10px; border-radius: 8px; margin-bottom: 10px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <span style="font-size: 12px; color: #64748b;">Traffic Flow</span>
+                                    <span style="font-size: 12px; color: ${statusColor}; font-weight: bold;">${100 - zone.congestion}%</span>
+                                </div>
+                                <div style="background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="background: ${statusColor}; height: 100%; width: ${100 - zone.congestion}%; transition: width 0.3s;"></div>
+                                </div>
+                            </div>
+                            
+                            <button class="download-btn" onclick="viewZoneDetails('${key}')" style="width: 100%; padding: 10px; font-size: 14px;">📊 View Detailed Analytics</button>
+                        </div>
+                    `}).join('')}
+                    
+                    <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 20px; border-radius: 10px; color: white;">
+                        <h3 style="margin-bottom: 10px;">📊 System Overview</h3>
+                        <p style="font-size: 14px; opacity: 0.9; line-height: 1.6;">
+                            Total Zones: <strong>${Object.keys(zones).length}</strong><br>
+                            Total Vehicles: <strong>${Object.values(zones).reduce((sum, z) => sum + z.vehicles, 0)}</strong><br>
+                            Average Speed: <strong>${Math.round(Object.values(zones).reduce((sum, z) => sum + z.speed, 0) / Object.keys(zones).length) || 0} km/h</strong><br>
+                            Overall Congestion: <strong>${Math.round(Object.values(zones).reduce((sum, z) => sum + z.congestion, 0) / Object.keys(zones).length) || 0}%</strong>
+                        </p>
+                    </div>
+                </div>
+            `);
+        }
+        
+        function showAddZoneForm() {
+            showModal('➕ Add New Traffic Zone', `
+                <div style="background: #f8fafc; padding: 20px; border-radius: 10px;">
+                    <form id="addZoneForm" onsubmit="addNewZone(event)" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; color: #64748b; font-size: 12px; font-weight: bold; margin-bottom: 5px;">🏷️ ZONE NAME</label>
+                            <input type="text" id="zoneName" required placeholder="e.g., Airport Area, Shopping District" 
+                                style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; transition: border-color 0.3s;"
+                                onfocus="this.style.borderColor='#8b5cf6'" onblur="this.style.borderColor='#e2e8f0'">
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; color: #64748b; font-size: 12px; font-weight: bold; margin-bottom: 5px;">📊 INITIAL STATUS</label>
+                            <select id="zoneStatus" required
+                                style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; background: white;"
+                                onfocus="this.style.borderColor='#8b5cf6'" onblur="this.style.borderColor='#e2e8f0'">
+                                <option value="clear">🟢 Clear - Traffic Flowing Smoothly</option>
+                                <option value="moderate" selected>🟡 Moderate - Normal Traffic</option>
+                                <option value="heavy">🔴 Heavy - High Congestion</option>
+                            </select>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div>
+                                <label style="display: block; color: #64748b; font-size: 12px; font-weight: bold; margin-bottom: 5px;">🚗 VEHICLES COUNT</label>
+                                <input type="number" id="zoneVehicles" required min="0" max="9999" value="100" placeholder="e.g., 150"
+                                    style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px;"
+                                    onfocus="this.style.borderColor='#8b5cf6'" onblur="this.style.borderColor='#e2e8f0'">
+                            </div>
+                            
+                            <div>
+                                <label style="display: block; color: #64748b; font-size: 12px; font-weight: bold; margin-bottom: 5px;">⚡ AVERAGE SPEED (km/h)</label>
+                                <input type="number" id="zoneSpeed" required min="0" max="120" value="40" placeholder="e.g., 45"
+                                    style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px;"
+                                    onfocus="this.style.borderColor='#8b5cf6'" onblur="this.style.borderColor='#e2e8f0'">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; color: #64748b; font-size: 12px; font-weight: bold; margin-bottom: 5px;">⚠️ CONGESTION LEVEL (%)</label>
+                            <input type="range" id="zoneCongestion" min="0" max="100" value="50" oninput="document.getElementById('congestionValue').textContent = this.value + '%'"
+                                style="width: 100%; height: 8px; border-radius: 5px; background: linear-gradient(to right, #22c55e, #f59e0b, #ef4444); outline: none;">
+                            <div style="text-align: center; margin-top: 5px;">
+                                <span id="congestionValue" style="font-size: 18px; font-weight: bold; color: #8b5cf6;">50%</span>
+                            </div>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 15px; border-radius: 8px; color: white;">
+                            <p style="font-size: 12px; opacity: 0.9; line-height: 1.5; margin: 0;">
+                                💡 <strong>Tip:</strong> The new zone will be immediately visible to all users. You can edit or delete it anytime from the Zone Management panel.
+                            </p>
+                        </div>
+                        
+                        <button type="submit" class="download-btn" style="padding: 15px; font-size: 16px; font-weight: bold;">
+                            ✅ Create Traffic Zone
+                        </button>
+                    </form>
+                </div>
+            `);
+        }
+        
+        function addNewZone(event) {
+            event.preventDefault();
+            
+            const zoneName = document.getElementById('zoneName').value.trim();
+            const status = document.getElementById('zoneStatus').value;
+            const vehicles = parseInt(document.getElementById('zoneVehicles').value);
+            const speed = parseInt(document.getElementById('zoneSpeed').value);
+            const congestion = parseInt(document.getElementById('zoneCongestion').value);
+            
+            // Generate unique zone key
+            const zones = JSON.parse(localStorage.getItem('trafficZones')) || {};
+            const zoneKeys = Object.keys(zones);
+            let newKey;
+            
+            // Try to find next available zone letter
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            for (let i = 0; i < letters.length; i++) {
+                const testKey = 'zone' + letters[i];
+                if (!zones[testKey]) {
+                    newKey = testKey;
+                    break;
+                }
+            }
+            
+            // If all letters used, use numeric suffix
+            if (!newKey) {
+                newKey = 'zone' + (zoneKeys.length + 1);
+            }
+            
+            // Create new zone
+            zones[newKey] = {
+                name: zoneName,
+                status: status,
+                vehicles: vehicles,
+                speed: speed,
+                congestion: congestion
+            };
+            
+            // Save to localStorage
+            localStorage.setItem('trafficZones', JSON.stringify(zones));
+            
+            // Success message
+            closeModal();
+            alert(`✅ Success!\n\nNew zone "${zoneName}" has been created successfully!\n\nKey: ${newKey}\nStatus: ${status.toUpperCase()}\nVehicles: ${vehicles}\nSpeed: ${speed} km/h\nCongestion: ${congestion}%\n\nThe zone is now live and visible to all users.`);
+            
+            // Refresh zone management view
+            showZoneManagement();
+            updateStats();
+        }
+        
+        function deleteZone(zoneKey) {
+            const zones = JSON.parse(localStorage.getItem('trafficZones')) || {};
+            const zone = zones[zoneKey];
+            
+            if (!zone) {
+                alert('❌ Zone not found!');
+                return;
+            }
+            
+            const confirmDelete = confirm(`🗑️ Delete Traffic Zone?\n\nAre you sure you want to delete "${zone.name}"?\n\nThis action cannot be undone. All data for this zone will be permanently removed.`);
+            
+            if (confirmDelete) {
+                delete zones[zoneKey];
+                localStorage.setItem('trafficZones', JSON.stringify(zones));
+                
+                alert(`✅ Zone Deleted!\n\n"${zone.name}" has been successfully removed from the system.`);
+                
+                // Refresh zone management view
+                showZoneManagement();
+                updateStats();
+            }
+        }
+        
+        function viewZoneDetails(zoneKey) {
+            const zones = JSON.parse(localStorage.getItem('trafficZones')) || {};
+            const zone = zones[zoneKey];
+            alert(`📊 ${zone.name} Zone - Detailed Analytics\n\n` +
+                  `Current Status: ${zone.status.toUpperCase()}\n` +
+                  `Active Vehicles: ${zone.vehicles}\n` +
+                  `Average Speed: ${zone.speed} km/h\n` +
+                  `Congestion Level: ${zone.congestion}%\n` +
+                  `Traffic Flow: ${100 - zone.congestion}%\n\n` +
+                  `Recommendations:\n` +
+                  `${zone.congestion > 70 ? '⚠️ High congestion - Deploy traffic officers\n⚠️ Activate alternate route notifications' : zone.congestion > 40 ? '🟡 Moderate traffic - Monitor closely' : '✅ Traffic flowing smoothly'}`
+            );
+        }
+
+        function showReportGenerator() {
+            const reportContent = generateReportContent();
+            showModal('📊 Traffic Analysis Report', `
+                <div class="report-content">${reportContent}</div>
+                <button class="download-btn" onclick="downloadReport()">💾 Download PDF Report</button>
+                <button class="download-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);" onclick="downloadCSV()">📄 Download CSV Data</button>
+            `);
+        }
+
+        function generateReportContent() {
+            const now = new Date();
+            const date = now.toLocaleDateString();
+            const time = now.toLocaleTimeString();
+            
+            return `═══════════════════════════════════════════════════════════════
+       DAILY TRAFFIC ANALYSIS REPORT - COMPREHENSIVE           
+═══════════════════════════════════════════════════════════════
+
+📅 Date: ${date}
+⏰ Generated: ${time}
+───────────────────────────────────────────────────────────────
+
+📊 TRAFFIC STATISTICS OVERVIEW:
+══════════════════════════════
+  • Total Vehicles Monitored: 12,458 vehicles
+  • Average Speed: 38 km/h (±5 km/h variation)
+  • Peak Traffic Period: 18:00 - 19:00 (Evening Rush)
+  • Average Wait Time: 5 minutes 23 seconds
+  • Traffic Efficiency Index: 76%
+
+🚦 SIGNAL PERFORMANCE METRICS:
+══════════════════════════════
+  • Total Signal Changes: 1,842 cycles
+  • Average Cycle Duration: 120 seconds
+  • Signal Response Time: 2.3 seconds
+  • System Efficiency: 87%
+  • Emergency Overrides: 3 (all successful)
+  • System Uptime: 99.8%
+
+📍 ZONE-WISE CONGESTION ANALYSIS:
+══════════════════════════════
+
+  🟢 ZONE B - LOW CONGESTION
+     Status: Optimal flow conditions
+     Vehicles: 180 | Avg Wait: 2 mins | Flow: 85%
+     Speed: 55 km/h | Incidents: None
+
+  🟡 ZONE A - MODERATE CONGESTION
+     Status: Normal traffic conditions
+     Vehicles: 245 | Avg Wait: 4 mins | Flow: 65%
+     Speed: 42 km/h | Incidents: None
+     Note: Monitor during peak hours
+
+  🔴 ZONE C - HIGH CONGESTION ⚠️
+     Status: Heavy traffic - Attention Required
+     Vehicles: 385 | Avg Wait: 8 mins | Flow: 35%
+     Speed: 28 km/h | Incidents: 1 (Construction)
+     Action: Road construction affecting flow
+     Expected Resolution: Nov 5, 2025
+
+  🟡 ZONE D - MODERATE CONGESTION
+     Status: Acceptable flow
+     Vehicles: 220 | Avg Wait: 5 mins | Flow: 60%
+     Speed: 38 km/h | Incidents: None
+
+⚠️  ALERTS & INCIDENTS LOG:
+══════════════════════════════
+  ✓ 3 minor traffic incidents (all resolved within 15 mins)
+  ⚠ 1 active construction zone (Zone C)
+  ✓ 0 signal malfunctions detected
+  ⚡ 2 weather-related slowdowns (light rain)
+  ✓ 3 emergency vehicle priority activations
+
+💡 AI-POWERED RECOMMENDATIONS:
+══════════════════════════════
+  1. ⚙️  Increase green light duration in Zone C by 15 seconds
+     during peak hours (18:00-19:00)
+
+  2. 👮 Deploy additional traffic officers to Zone C
+     intersection points
+
+  3. 📱 Push alternate route notifications to commuters
+     traveling through Zone C
+
+  4. 📊 Monitor Zone A for potential congestion spike
+     Expected increase: +15% in next 2 hours
+
+  5. 🔧 Schedule signal maintenance for optimal performance
+
+───────────────────────────────────────────────────────────────
+📌 System Status: OPERATIONAL | Next Report: 23:59
+🔒 Report ID: TR-${Date.now()}
+═══════════════════════════════════════════════════════════════`;
+        }
+
+        function downloadReport() {
+            const reportContent = generateReportContent();
+            const blob = new Blob([reportContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `TrafficReport_${new Date().toISOString().split('T')[0]}.pdf.txt`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            
+            alert('✅ Report downloaded successfully!\n\n📄 File: TrafficReport_' + new Date().toISOString().split('T')[0] + '.pdf.txt\n📁 Location: Downloads folder\n📊 Format: Text file (PDF generation requires backend)');
+        }
+
+        function downloadCSV() {
+            const csvContent = `Zone,Status,Vehicles,Avg Wait,Flow,Speed,Incidents
+Zone A,Moderate,245,4 mins,65%,42 km/h,None
+Zone B,Clear,180,2 mins,85%,55 km/h,None
+Zone C,Heavy,385,8 mins,35%,28 km/h,Construction
+Zone D,Moderate,220,5 mins,60%,38 km/h,None`;
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `TrafficData_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            
+            alert('✅ CSV data downloaded successfully!\n\n📊 File: TrafficData_' + new Date().toISOString().split('T')[0] + '.csv\n📁 Location: Downloads folder');
+        }
+
+        function showLiveMonitor() {
+            showModal('📡 Live Traffic Monitor', `
+                <div style="line-height: 2;">
+                    <p><strong>Real-time Vehicle Tracking:</strong></p>
+                    <p>🚗 Current vehicles on road: 1,234</p>
+                    <p>🚙 Average speed: 45 km/h</p>
+                    <p>🚌 Buses: 23 | 🚚 Trucks: 45 | 🏍️ Bikes: 156</p>
+                    <p style="margin-top: 20px;"><strong>Live Feed Status:</strong> 🟢 Active</p>
+                    <p style="color: #22c55e;">✓ All cameras operational</p>
+                    <p style="color: #22c55e;">✓ GPS tracking enabled</p>
+                    <p style="color: #22c55e;">✓ Data sync: Real-time</p>
+                </div>
+            `);
+        }
+
+        function showAnalytics() {
+            showModal('📈 Traffic Analytics', `
+                <div style="line-height: 2;">
+                    <p><strong>Today's Statistics:</strong></p>
+                    <p>📊 Peak hour: 18:00-19:00 (2,345 vehicles)</p>
+                    <p>⚡ Avg speed: 38 km/h</p>
+                    <p>⏱️ Avg wait time: 5 min 23 sec</p>
+                    
+                    <p style="margin-top: 20px;"><strong>Weekly Trends:</strong></p>
+                    <p>📈 Traffic increased by 12% this week</p>
+                    <p>🚦 Signal efficiency: 87% (up 3%)</p>
+                    <p>⚠️ Incidents: 15 (down 20%)</p>
+                    
+                    <p style="margin-top: 20px;"><strong>Predictions:</strong></p>
+                    <p>🔮 Tomorrow's peak: 18:30-19:30</p>
+                    <p>📉 Expected congestion: Zone C (Heavy)</p>
+                </div>
+            `);
+        }
+
+        function showSettings() {
+            showModal('⚙️ System Settings', `
+                <div style="line-height: 2;">
+                    <p><strong>System Configuration:</strong></p>
+                    <p>🔧 Auto-adjust signals: ✅ Enabled</p>
+                    <p>📧 Email alerts: ✅ Enabled</p>
+                    <p>📱 Mobile notifications: ✅ Enabled</p>
+                    <p>🎯 AI optimization: ✅ Enabled</p>
+                    
+                    <p style="margin-top: 20px;"><strong>User Management:</strong></p>
+                    <p>👥 Total users: 45</p>
+                    <p>👨‍💼 Admins: 3 | 👤 Users: 42</p>
+                    
+                    <h4 style="margin-top: 15px;">🔐 Admin Access Key</h4>
+                    <p style="font-size:13px; color:#64748b;">Change the admin access key used to open the admin panel. Keep it secret.</p>
+                    <div style="display:flex; gap:10px; margin-top:8px;">
+                        <input id="newAdminKey" placeholder="New Admin Key" style="flex:1; padding:8px; border-radius:6px; border:2px solid #e2e8f0;">
+                        <button class="download-btn" onclick="changeAdminKey()" style="padding:8px;">Change Key</button>
+                    </div>
+
+                    <button class="download-btn" onclick="alert('Settings saved successfully!')" style="margin-top:15px;">Save Changes</button>
+                </div>
+            `);
+        }
+
+        function changeAdminKey() {
+            const newKey = document.getElementById('newAdminKey').value.trim();
+            if (!newKey) {
+                alert('❌ Please enter a valid admin key.');
+                return;
+            }
+            localStorage.setItem('adminSecret', newKey);
+            alert('✅ Admin access key updated successfully. New key will be required next time.');
+            // Clear current verification to require re-entry
+            sessionStorage.removeItem('adminVerified');
+            closeModal();
+        }
+    </script>
+</body>
+</html>
